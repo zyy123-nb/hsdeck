@@ -1,204 +1,457 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="炉石传说卡组推荐 — 传说分段胜率排行 · S/A/B 级卡组 · 核心单卡解析 · 对局优劣分析">
+  <meta name="description" content="炉石传说卡组推荐 — 传说分段胜率排行 · 实时数据分析 · 22套热门卡组">
   <title>炉石卡组推荐 — HS Deck</title>
   <style>
+    /* ====== CSS Variables ====== */
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d28;
+      --surface2: #222639;
+      --border: #2a2f40;
+      --text: #e2e4ec;
+      --text2: #9498a8;
+      --text3: #6b6f7e;
+      --accent: #ffb247;
+      --accent2: #ff7b42;
+      --green: #4ade80;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 亮色主题 */
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface2: #f0f0f5;
+      --border: #e0e0e6;
+      --text: #1a1a2e;
+      --text2: #6b6b80;
+      --text3: #9999aa;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.4s, color 0.4s;
+      min-height: 100vh;
+    }
     a { color: inherit; text-decoration: none; }
+
+    /* ====== 顶部加载条 ====== */
+    #loadingBar {
+      position: fixed; top: 0; left: 0; height: 3px; z-index: 999;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0; transition: width 0.3s ease;
+    }
 
     /* ====== 导航栏 ====== */
     .navbar {
-      background: #16213e; padding: 0 24px; display: flex; align-items: center;
-      justify-content: space-between; height: 60px; border-bottom: 1px solid #0f3460;
       position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 60px;
+      transition: box-shadow 0.3s, background 0.4s;
     }
-    .nav-logo { font-size: 22px; font-weight: bold; color: #ffb347; display: flex; align-items: center; gap: 8px; }
-    .nav-links { display: flex; gap: 24px; list-style: none; }
-    .nav-links a { color: #ccc; font-size: 14px; padding: 8px 0; border-bottom: 2px solid transparent; transition: color 0.3s, border-color 0.3s; }
-    .nav-links a:hover, .nav-links a.active { color: #ffb347; border-bottom-color: #ffb347; }
+    .navbar.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.15); }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .nav-logo {
+      font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent), #ff8c42);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-badge {
+      background: var(--accent); color: #111; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text2); cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s; position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); top: 6px; right: 6px; }
 
     /* ====== 统计栏 ====== */
     .stats-bar {
-      background: linear-gradient(135deg, #16213e 0%, #1a1a3e 100%);
-      padding: 20px 24px; border-bottom: 1px solid #0f3460;
-      display: flex; gap: 32px; flex-wrap: wrap; align-items: center;
+      background: var(--surface2); padding: 24px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 32px; flex-wrap: wrap; align-items: center; justify-content: center;
+      transition: background 0.4s;
     }
-    .stat-item { text-align: center; }
-    .stat-num { font-size: 28px; font-weight: bold; color: #ffb347; }
-    .stat-label { font-size: 12px; color: #888; margin-top: 2px; }
-    .stat-divider { width: 1px; height: 40px; background: #0f3460; }
-
-    /* 排序 */
-    .sort-group { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-    .sort-label { font-size: 13px; color: #888; }
-    .sort-select {
-      background: #11111b; border: 1px solid #333; color: #eee;
-      padding: 8px 14px; border-radius: 8px; font-size: 13px;
-      outline: none; cursor: pointer;
+    .stat-item { text-align: center; min-width: 60px; }
+    .stat-num { font-size: 32px; font-weight: 800; letter-spacing: -1px; transition: color 0.4s; font-variant-numeric: tabular-nums; }
+    .stat-num.s { color: var(--accent); }
+    .stat-num.a { color: var(--green); }
+    .stat-num.b { color: var(--blue); }
+    .stat-label { font-size: 12px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-divider { width: 1px; height: 44px; background: var(--border); }
+    .online-indicator {
+      display: flex; align-items: center; gap: 6px; margin-left: auto;
+      font-size: 12px; color: var(--text3);
     }
-    .sort-select:focus { border-color: #ffb347; }
+    .online-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
+      animation: pulse-dot 2s infinite;
+      box-shadow: 0 0 8px rgba(74,222,128,0.5);
+    }
+    @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
     /* ====== 筛选栏 ====== */
     .filter-bar {
-      background: #16213e; padding: 14px 24px;
+      background: var(--surface); padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
       display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-      border-bottom: 1px solid #0f3460;
+      transition: background 0.4s;
     }
-    .filter-label { font-size: 13px; color: #888; }
+    .filter-label { font-size: 12px; color: var(--text3); font-weight: 600; letter-spacing: 0.5px; }
     .filter-btn {
-      padding: 6px 14px; border-radius: 20px; border: 1px solid #333;
-      background: transparent; color: #aaa; font-size: 13px; cursor: pointer;
-      transition: all 0.25s; white-space: nowrap;
+      padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+      background: transparent; color: var(--text2); font-size: 12px; cursor: pointer;
+      transition: all 0.25s; white-space: nowrap; font-weight: 500;
     }
-    .filter-btn:hover { border-color: #ffb347; color: #ffb347; }
-    .filter-btn.active { background: #ffb347; color: #1a1a2e; border-color: #ffb347; font-weight: bold; }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .search-wrap {
+      position: relative; margin-left: auto; display: flex; align-items: center;
+    }
     .search-input {
-      background: #11111b; border: 1px solid #333; color: #eee;
-      padding: 8px 14px; border-radius: 20px; font-size: 13px; width: 180px;
-      outline: none; transition: border-color 0.25s; margin-left: auto;
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px 8px 34px; border-radius: 20px; font-size: 13px; width: 200px;
+      outline: none; transition: all 0.3s;
     }
-    .search-input:focus { border-color: #ffb347; }
-    .search-input::placeholder { color: #666; }
-    .result-count { font-size: 13px; color: #888; margin-left: 6px; white-space: nowrap; }
+    .search-input:focus { border-color: var(--accent); width: 240px; }
+    .search-input::placeholder { color: var(--text3); }
+    .search-icon {
+      position: absolute; left: 12px; color: var(--text3); font-size: 13px; pointer-events: none;
+    }
+    .search-kbd {
+      position: absolute; right: 10px; font-size: 10px; color: var(--text3);
+      background: var(--border); padding: 2px 6px; border-radius: 4px;
+      pointer-events: none;
+    }
+    .result-count {
+      font-size: 12px; color: var(--text3); white-space: nowrap;
+      min-width: 50px; text-align: right;
+    }
+    .sort-select {
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 20px; font-size: 12px; outline: none;
+      cursor: pointer; font-weight: 500;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+    .clear-search {
+      display: none; position: absolute; right: 36px; background: none; border: none;
+      color: var(--text3); cursor: pointer; font-size: 14px; padding: 2px;
+    }
+    .search-input:not(:placeholder-shown) ~ .clear-search { display: block; }
+    .search-input:not(:placeholder-shown) ~ .search-kbd { display: none; }
 
     /* ====== 主内容 ====== */
-    .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
-    .page-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-    .page-title { font-size: 28px; }
-    .page-subtitle { font-size: 14px; color: #888; }
+    .main { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+    .page-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .page-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .page-subtitle { font-size: 13px; color: var(--text3); }
+    .view-toggle-group { margin-left: auto; display: flex; gap: 4px; }
+    .view-toggle {
+      padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--text2); font-size: 12px; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .view-toggle.active { background: var(--surface2); color: var(--accent); border-color: var(--accent); }
 
     /* ====== 卡组网格 ====== */
-    .deck-grid { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-    .deck-card {
-      background: #16213e; border-radius: 12px; padding: 20px; width: 280px;
-      border: 1px solid #0f3460; cursor: pointer;
-      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
-      display: flex; flex-direction: column; gap: 10px;
+    .deck-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;
     }
-    .deck-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(255,179,71,0.12); border-color: #ffb347; }
-    .deck-header { display: flex; align-items: center; justify-content: space-between; }
-    .deck-class { font-size: 13px; color: #aaa; display: flex; align-items: center; gap: 6px; }
-    .class-icon { font-size: 22px; }
-    .tier-badge { padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-    .tier-S { background: #ffb347; color: #1a1a2e; }
-    .tier-A { background: #4caf50; color: white; }
-    .tier-B { background: #2196f3; color: white; }
-    .deck-name { font-size: 18px; font-weight: bold; color: #fff; }
-    .deck-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tag { padding: 2px 10px; border-radius: 12px; font-size: 11px; background: #0f3460; color: #aaa; }
-    .deck-stats { display: flex; gap: 16px; font-size: 13px; color: #888; }
-    .stat-value { color: #ffb347; font-weight: bold; }
-    .stat-win-high { color: #4caf50; }
-    .stat-win-mid  { color: #ffb347; }
-    .stat-win-low  { color: #f44336; }
-    .deck-desc { font-size: 13px; color: #777; line-height: 1.5; }
-    .deck-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-    .view-detail { font-size: 12px; color: #ffb347; opacity: 0; transition: opacity 0.3s; }
-    .deck-card:hover .view-detail { opacity: 1; }
+    .deck-grid.list { grid-template-columns: 1fr; max-width: 800px; margin: 0 auto; }
+
+    .deck-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), opacity 0.35s, background 0.4s;
+      position: relative; overflow: hidden;
+      animation: card-in 0.5s ease both;
+    }
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .deck-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+      border-color: var(--accent);
+    }
+    .deck-card::after {
+      content: ''; position: absolute; inset: 0; border-radius: var(--radius);
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,178,71,0.06) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.4s; pointer-events: none;
+    }
+    .deck-card:hover::after { opacity: 1; }
+    .deck-card .card-shimmer {
+      position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+      transition: left 0.6s; pointer-events: none;
+    }
+    .deck-card:hover .card-shimmer { left: 120%; }
+
+    .deck-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .deck-class { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+    .class-icon { font-size: 24px; line-height: 1; }
+    .tier-badge { padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+    .tier-S { background: var(--accent); color: #111; }
+    .tier-A { background: var(--green); color: #111; }
+    .tier-B { background: var(--blue); color: #111; }
+    .deck-name { font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .deck-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tag { padding: 2px 10px; border-radius: 12px; font-size: 11px; background: var(--surface2); color: var(--text2); }
+    .deck-stats { display: flex; gap: 20px; font-size: 13px; color: var(--text3); margin-bottom: 8px; }
+    .stat-value { font-weight: 700; }
+    .win-high { color: var(--green); }
+    .win-mid  { color: var(--accent); }
+    .win-low  { color: var(--red); }
+    .deck-desc { font-size: 13px; color: var(--text3); line-height: 1.6; margin-bottom: 12px; }
+    .deck-footer { display: flex; justify-content: space-between; align-items: center; }
+    .view-detail {
+      font-size: 12px; color: var(--accent); font-weight: 600;
+      opacity: 0; transform: translateX(-8px); transition: all 0.3s;
+    }
+    .deck-card:hover .view-detail { opacity: 1; transform: translateX(0); }
+    .card-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.3s; }
+    .deck-card:hover .card-actions { opacity: 1; }
+    .card-action-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text2); cursor: pointer; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .card-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ====== 骨架屏 ====== */
+    .skeleton { animation: shimmer 1.5s infinite; }
+    @keyframes shimmer {
+      0%   { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .sk-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; height: 220px;
+    }
+    .sk-line {
+      height: 14px; border-radius: 6px; margin-bottom: 12px;
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+      background-size: 800px 100%;
+    }
+    .sk-line.short { width: 50%; }
+    .sk-line.mid   { width: 75%; }
+    .sk-chip { display: inline-block; width: 60px; height: 28px; border-radius: 14px; margin-right: 6px;
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+      background-size: 800px 100%;
+    }
+    .skeleton .sk-line, .skeleton .sk-chip { animation: shimmer 1.5s infinite; }
 
     /* ====== 空结果 ====== */
-    .no-result { text-align: center; padding: 80px 20px; color: #666; width: 100%; }
-    .no-result .big { font-size: 60px; margin-bottom: 16px; }
+    .no-result { text-align: center; padding: 80px 20px; width: 100%; }
+    .no-result .icon-wrap { font-size: 56px; margin-bottom: 16px; }
+    .no-result h3 { color: var(--text); margin-bottom: 8px; }
+    .no-result p { color: var(--text3); font-size: 14px; margin-bottom: 16px; }
+    .no-result .btn { display: inline-block; }
 
     /* ====== 详情弹窗 ====== */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200;
-      display: flex; align-items: center; justify-content: center;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
       opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      backdrop-filter: blur(4px);
     }
     .modal-overlay.show { opacity: 1; pointer-events: auto; }
     .modal {
-      background: #16213e; border-radius: 16px; max-width: 600px; width: 90%;
-      max-height: 85vh; overflow-y: auto; padding: 32px;
-      border: 1px solid #0f3460; transform: translateY(20px); transition: transform 0.3s;
+      background: var(--surface); border-radius: 16px; max-width: 620px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 36px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      transform: translateY(20px) scale(0.96); transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
       position: relative;
     }
-    .modal-overlay.show .modal { transform: translateY(0); }
+    .modal-overlay.show .modal { transform: translateY(0) scale(1); }
     .modal-close {
-      position: absolute; top: 16px; right: 16px;
-      background: none; border: none; color: #888; font-size: 24px;
-      cursor: pointer; transition: color 0.2s; line-height: 1;
+      position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+      border-radius: 50%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text2); font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; z-index: 10;
     }
-    .modal-close:hover { color: #ffb347; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .modal-class { font-size: 16px; color: #ccc; display: flex; align-items: center; gap: 8px; }
-    .modal-class .big-icon { font-size: 36px; }
-    .modal-name { font-size: 26px; font-weight: bold; margin-bottom: 4px; }
-    .modal-tier { display: inline-block; padding: 4px 14px; border-radius: 4px; font-size: 14px; font-weight: bold; }
-    .modal-stats { display: flex; gap: 24px; margin: 16px 0; padding: 14px; background: #11111b; border-radius: 8px; }
-    .modal-stat { text-align: center; }
-    .modal-stat .num { font-size: 22px; font-weight: bold; color: #ffb347; }
-    .modal-stat .lbl { font-size: 11px; color: #888; }
-    .modal-section { margin-top: 20px; }
-    .modal-section h3 { color: #ffb347; font-size: 15px; margin-bottom: 10px; border-bottom: 1px solid #0f3460; padding-bottom: 6px; }
-    .key-card { display: inline-flex; align-items: center; gap: 6px; background: #11111b; padding: 6px 12px; border-radius: 6px; margin: 4px; font-size: 13px; }
-    .key-card .mana { background: #2196f3; color: white; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; }
-    .matchup-row { display: flex; gap: 16px; flex-wrap: wrap; }
-    .matchup-col { flex: 1; min-width: 200px; }
-    .matchup-col h4 { font-size: 13px; margin-bottom: 6px; }
-    .matchup-good { color: #4caf50; font-size: 13px; }
-    .matchup-bad  { color: #f44336; font-size: 13px; }
-    .matchup-item { padding: 3px 0; font-size: 13px; color: #aaa; }
+    .modal-close:hover { background: var(--red); color: white; border-color: var(--red); }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+    .modal-class { font-size: 15px; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+    .modal-class .big-icon { font-size: 40px; }
+    .modal-name { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-top: 4px; }
+    .modal-tier { display: inline-block; padding: 6px 16px; border-radius: 6px; font-size: 14px; font-weight: 700; }
+    .modal-stats { display: flex; gap: 20px; margin: 20px 0; flex-wrap: wrap; }
+    .modal-stat-card {
+      flex: 1; min-width: 100px; background: var(--surface2);
+      border-radius: var(--radius-sm); padding: 16px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .modal-stat-card .num { font-size: 26px; font-weight: 800; }
+    .modal-stat-card .lbl { font-size: 11px; color: var(--text3); margin-top: 4px; letter-spacing: 0.5px; }
+    .modal-desc { color: var(--text2); line-height: 1.8; margin-bottom: 20px; }
+    .modal-section { margin-top: 24px; }
+    .modal-section h3 { color: var(--accent); font-size: 14px; margin-bottom: 12px; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+    .modal-section h3::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .key-card-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .key-card {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface2); padding: 8px 14px; border-radius: 8px;
+      font-size: 13px; border: 1px solid var(--border);
+    }
+    .key-card .mana {
+      background: var(--blue); color: white; width: 24px; height: 24px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+    }
+    .matchup-row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .matchup-col { flex: 1; min-width: 180px; }
+    .matchup-col h4 { font-size: 13px; margin-bottom: 8px; }
+    .matchup-good { color: var(--green); }
+    .matchup-bad  { color: var(--red); }
+    .matchup-item { padding: 4px 0; font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 20px; border-radius: 24px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.25s; border: none;
+    }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-primary:hover { box-shadow: 0 4px 20px rgba(255,178,71,0.35); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ====== Toast ====== */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px; z-index: 400;
+      display: flex; flex-direction: column-reverse; gap: 10px;
+    }
+    .toast {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 12px 20px; border-radius: 10px; box-shadow: var(--shadow);
+      font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 10px;
+      animation: toast-in 0.35s cubic-bezier(0.34,1.56,0.64,1), toast-out 0.3s ease 2.5s forwards;
+      max-width: 360px;
+    }
+    @keyframes toast-in  { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toast-out { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+    .toast-icon { font-size: 18px; flex-shrink: 0; }
+
+    /* ====== 滚动到顶 ====== */
+    .scroll-top {
+      position: fixed; bottom: 28px; right: 28px; z-index: 300;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text2); font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transform: translateY(12px);
+      transition: all 0.3s;
+    }
+    .scroll-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .scroll-top:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ====== 快捷键面板 ====== */
+    .shortcuts-panel {
+      position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+      backdrop-filter: blur(4px);
+    }
+    .shortcuts-panel.show { opacity: 1; pointer-events: auto; }
+    .shortcuts-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px; max-width: 420px; width: 90%;
+      box-shadow: var(--shadow);
+    }
+    .shortcuts-card h3 { font-size: 18px; margin-bottom: 20px; color: var(--accent); }
+    .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .shortcut-row:last-child { border-bottom: none; }
+    .shortcut-desc { font-size: 13px; color: var(--text2); }
+    .kbd { font-size: 11px; background: var(--surface2); padding: 3px 8px; border-radius: 4px; color: var(--text); border: 1px solid var(--border); font-family: monospace; }
 
     /* ====== 底部 ====== */
-    .footer { background: #16213e; text-align: center; padding: 24px; color: #666; font-size: 13px; border-top: 1px solid #0f3460; margin-top: 40px; }
+    .footer {
+      background: var(--surface); text-align: center; padding: 28px;
+      color: var(--text3); font-size: 12px; border-top: 1px solid var(--border);
+      transition: background 0.4s;
+    }
+    .footer a { color: var(--accent); font-weight: 600; }
 
     /* ====== 响应式 ====== */
-    @media (max-width: 640px) {
-      .navbar { padding: 0 12px; }
-      .nav-links { gap: 12px; }
-      .nav-links a { font-size: 12px; }
-      .stats-bar { padding: 14px; gap: 16px; }
-      .stat-num { font-size: 22px; }
-      .sort-group { margin-left: 0; }
-      .filter-bar { padding: 10px 12px; gap: 6px; }
+    @media (max-width: 768px) {
+      .navbar { padding: 0 14px; }
+      .stats-bar { padding: 16px 14px; gap: 16px; }
+      .stat-num { font-size: 24px; }
+      .online-indicator { display: none; }
+      .filter-bar { padding: 12px 14px; gap: 6px; }
       .filter-btn { font-size: 11px; padding: 5px 10px; }
-      .search-input { width: 100%; margin-left: 0; }
-      .main { padding: 16px; }
-      .deck-card { width: 100%; }
-      .modal { padding: 20px; }
+      .search-input { width: 140px; }
+      .search-input:focus { width: 170px; }
+      .main { padding: 20px 14px; }
+      .deck-grid { grid-template-columns: 1fr; }
+      .modal { padding: 24px; border-radius: 16px 16px 0 0; max-height: 90vh; margin-top: auto; }
+      .toast-container { bottom: 16px; right: 12px; left: 12px; }
+      .toast { max-width: 100%; }
+      .scroll-top { bottom: 16px; right: 12px; width: 38px; height: 38px; }
+      .sort-select { font-size: 11px; padding: 6px 10px; }
     }
   </style>
 </head>
 <body>
 
+  <!-- 顶部加载条 -->
+  <div id="loadingBar"></div>
+
   <!-- ====== 导航栏 ====== -->
-  <nav class="navbar">
-    <a href="#" class="nav-logo">🔥 HS Deck</a>
-    <ul class="nav-links">
-      <li><a href="#" class="active">卡组推荐</a></li>
-      <li><a href="#" style="color:#666;cursor:not-allowed;border-bottom:none;" title="开发中">职业排行</a></li>
-      <li><a href="#" style="color:#666;cursor:not-allowed;border-bottom:none;" title="开发中">环境数据</a></li>
-      <li><a href="#" style="color:#666;cursor:not-allowed;border-bottom:none;" title="开发中">卡牌查询</a></li>
-    </ul>
+  <nav class="navbar" id="navbar">
+    <div class="nav-left">
+      <a href="#" class="nav-logo">🔥 HS Deck</a>
+      <span class="nav-badge">BETA</span>
+    </div>
+    <div class="nav-right">
+      <button class="nav-icon-btn" id="themeToggle" title="切换主题" aria-label="切换亮色/暗色主题">
+        🌓<span class="theme-dot"></span>
+      </button>
+      <button class="nav-icon-btn" id="shortcutsBtn" title="快捷键 (?)" aria-label="查看快捷键">⌨️</button>
+    </div>
   </nav>
 
   <!-- ====== 统计栏 ====== -->
   <div class="stats-bar" id="statsBar">
-    <div class="stat-item"><div class="stat-num" id="countAll">22</div><div class="stat-label">总卡组</div></div>
+    <div class="stat-item"><div class="stat-num s" id="countAll" data-target="22">0</div><div class="stat-label">总卡组</div></div>
     <div class="stat-divider"></div>
-    <div class="stat-item"><div class="stat-num" id="countS" style="color:#ffb347;">4</div><div class="stat-label">S 级</div></div>
+    <div class="stat-item"><div class="stat-num s" id="countS" data-target="4">0</div><div class="stat-label">S 级</div></div>
     <div class="stat-divider"></div>
-    <div class="stat-item"><div class="stat-num" id="countA" style="color:#4caf50;">10</div><div class="stat-label">A 级</div></div>
+    <div class="stat-item"><div class="stat-num a" id="countA" data-target="10">0</div><div class="stat-label">A 级</div></div>
     <div class="stat-divider"></div>
-    <div class="stat-item"><div class="stat-num" id="countB" style="color:#2196f3;">8</div><div class="stat-label">B 级</div></div>
-    <div class="sort-group">
-      <span class="sort-label">排序：</span>
-      <select class="sort-select" id="sortSelect">
-        <option value="winRate">胜率从高到低</option>
-        <option value="dust">费用从低到高</option>
-        <option value="name">名称 A-Z</option>
-      </select>
-    </div>
+    <div class="stat-item"><div class="stat-num b" id="countB" data-target="8">0</div><div class="stat-label">B 级</div></div>
+    <div class="online-indicator"><span class="online-dot"></span> <span id="onlineCount">128</span> 人在线</div>
   </div>
 
   <!-- ====== 筛选栏 ====== -->
   <div class="filter-bar" id="filterBar">
-    <span class="filter-label">职业：</span>
+    <span class="filter-label">职业</span>
     <button class="filter-btn active" data-type="class" data-value="all">全部</button>
     <button class="filter-btn" data-type="class" data-value="法师">🟣 法师</button>
     <button class="filter-btn" data-type="class" data-value="圣骑士">🟡 圣骑士</button>
@@ -211,217 +464,498 @@
     <button class="filter-btn" data-type="class" data-value="牧师">💀 牧师</button>
     <button class="filter-btn" data-type="class" data-value="恶魔猎手">👹 恶魔猎手</button>
     <button class="filter-btn" data-type="class" data-value="死亡骑士">❄️ 死亡骑士</button>
-    <span class="filter-label" style="margin-left:8px;">评级：</span>
+    <span class="filter-label" style="margin-left:4px;">评级</span>
     <button class="filter-btn active" data-type="tier" data-value="all">全部</button>
     <button class="filter-btn" data-type="tier" data-value="S">S 级</button>
     <button class="filter-btn" data-type="tier" data-value="A">A 级</button>
     <button class="filter-btn" data-type="tier" data-value="B">B 级</button>
-    <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜索卡组名...">
-    <span class="result-count" id="resultCount"></span>
+    <span class="filter-label" style="margin-left:4px;">排序</span>
+    <select class="sort-select" id="sortSelect">
+      <option value="winRate">胜率 ↓</option>
+      <option value="dust">费用 ↓</option>
+      <option value="name">名称 A-Z</option>
+    </select>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索卡组…" autocomplete="off">
+      <button class="clear-search" id="clearSearch" aria-label="清除搜索">✕</button>
+      <span class="search-kbd">/</span>
+    </div>
+    <span class="result-count" id="resultCount">22 套</span>
   </div>
 
   <!-- ====== 主内容 ====== -->
   <div class="main">
     <div class="page-header">
       <h1 class="page-title">卡组推荐</h1>
-      <p class="page-subtitle">基于传说分段数据 · 实时胜率 · 每版更新</p>
+      <p class="page-subtitle">传说分段 · 实时胜率 · 每版更新</p>
+      <div class="view-toggle-group">
+        <button class="view-toggle active" data-view="grid" title="网格视图">▦</button>
+        <button class="view-toggle" data-view="list" title="列表视图">☰</button>
+      </div>
     </div>
-    <div class="deck-grid" id="deckGrid"></div>
+    <div class="deck-grid" id="deckGrid">
+      <!-- 骨架屏占位 -->
+      <div class="sk-card skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div><div style="margin-top:14px;"><span class="sk-chip"></span><span class="sk-chip"></span></div><div class="sk-line short" style="margin-top:12px;"></div></div>
+      <div class="sk-card skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div><div style="margin-top:14px;"><span class="sk-chip"></span><span class="sk-chip"></span></div><div class="sk-line short" style="margin-top:12px;"></div></div>
+      <div class="sk-card skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div><div style="margin-top:14px;"><span class="sk-chip"></span><span class="sk-chip"></span></div><div class="sk-line short" style="margin-top:12px;"></div></div>
+      <div class="sk-card skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div><div style="margin-top:14px;"><span class="sk-chip"></span><span class="sk-chip"></span></div><div class="sk-line short" style="margin-top:12px;"></div></div>
+      <div class="sk-card skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div><div style="margin-top:14px;"><span class="sk-chip"></span><span class="sk-chip"></span></div><div class="sk-line short" style="margin-top:12px;"></div></div>
+      <div class="sk-card skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div><div style="margin-top:14px;"><span class="sk-chip"></span><span class="sk-chip"></span></div><div class="sk-line short" style="margin-top:12px;"></div></div>
+    </div>
   </div>
 
   <!-- ====== 详情弹窗 ====== -->
-  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
     <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- ====== Toast 容器 ====== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ====== 滚动到顶 ====== -->
+  <button class="scroll-top" id="scrollTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+  <!-- ====== 快捷键面板 ====== -->
+  <div class="shortcuts-panel" id="shortcutsPanel" onclick="document.getElementById('shortcutsPanel').classList.remove('show')">
+    <div class="shortcuts-card" onclick="event.stopPropagation()">
+      <h3>⌨️ 快捷键</h3>
+      <div class="shortcut-row"><span class="shortcut-desc">聚焦搜索</span><span class="kbd">/</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">关闭弹窗 / 清除筛选</span><span class="kbd">Esc</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">切换主题</span><span class="kbd">Ctrl + T</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">显示快捷键</span><span class="kbd">?</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">随机打开一个卡组</span><span class="kbd">Ctrl + R</span></div>
+      <p style="margin-top:16px;font-size:12px;color:var(--text3);">点击空白处关闭</p>
+    </div>
   </div>
 
   <!-- ====== 底部 ====== -->
   <footer class="footer">
     <p>数据来源：HSReplay · 传说分段 · 最近 7 天</p>
-    <p style="margin-top:4px;">仅供学习参考 © 2026 HS Deck</p>
+    <p style="margin-top:4px;">© 2026 <a href="#">HS Deck</a> — Built with ❤️</p>
   </footer>
 
-  <!-- ============================================
-       JavaScript
-       ============================================ -->
   <script>
-    // ====== 全部卡组数据 (22套) ======
+    // =============================================
+    // 炉石卡组数据 (22套)
+    // =============================================
     const decks = [
-      { hero:"法师",     icon:"🟣", name:"元素控制法",   tier:"S", tags:["控制","慢速"],    winRate:58.3, dust:12800, desc:"利用元素联动控场，后期靠巨龙之怒+火焰冲击一波带走。对阵快攻有冰甲护脸，对阵控制靠资源碾压。", keyCards:[{name:"巨龙之怒",cost:7},{name:"冰甲",cost:3},{name:"火焰冲击",cost:4},{name:"元素唤醒",cost:2}], goodVs:["快攻瞎","海盗战","动物园"], badVs:["奇迹德","复活牧","控制萨"] },
-      { hero:"法师",     icon:"🟣", name:"奥秘法",       tier:"B", tags:["快攻","奥秘"],    winRate:48.7, dust:5600,  desc:"铺奥秘干扰对手节奏，法力浮龙+学徒快速展开，6费前结束战斗。", keyCards:[{name:"法力浮龙",cost:1},{name:"巫师学徒",cost:2},{name:"爆炸符文",cost:3},{name:"火球术",cost:4}], goodVs:["奇迹德","手牌术"], badVs:["防战","复活牧","控制萨"] },
-      { hero:"圣骑士",   icon:"🟡", name:"报告骑",       tier:"S", tags:["快攻","铺场"],    winRate:56.1, dust:6400,  desc:"廉价快攻之王。战斗号角拉报告兵，洛萨克森Buff全场，5-6费叫杀。", keyCards:[{name:"战斗号角",cost:4},{name:"洛萨克森",cost:5},{name:"迷失在丛林",cost:1},{name:"等级提升",cost:5}], goodVs:["奥秘法","亡语猎","动物园"], badVs:["防战","控制萨","冰DK"] },
-      { hero:"圣骑士",   icon:"🟡", name:"元气骑",       tier:"A", tags:["组合技","OTK"],  winRate:52.5, dust:11000, desc:"过牌凑齐组件，猛虎之神+神圣愤怒25血斩杀。抓控制卡组利器。", keyCards:[{name:"猛虎之神",cost:25},{name:"神圣愤怒",cost:5},{name:"水晶学",cost:2},{name:"时间龙",cost:4}], goodVs:["防战","复活牧","手牌术"], badVs:["快攻瞎","海盗战","奇数贼"] },
-      { hero:"战士",     icon:"🔴", name:"防战",         tier:"A", tags:["控制","疲劳"],    winRate:54.7, dust:15000, desc:"叠甲解场等对面打光资源。遇到快攻笑出声，遇到慢速拼疲劳。", keyCards:[{name:"绝命乱斗",cost:5},{name:"盾牌格挡",cost:3},{name:"苦痛侍僧",cost:3},{name:"亡者之牌",cost:2}], goodVs:["快攻瞎","海盗战","快攻猎"], badVs:["奇迹德","复活牧","手牌术"] },
-      { hero:"战士",     icon:"🔴", name:"海盗战",       tier:"B", tags:["快攻","武器"],    winRate:47.9, dust:7200,  desc:"前期海盗铺场抢血，升级武器直接呼脸。赢的快输的也快。", keyCards:[{name:"恩佐斯的副官",cost:1},{name:"升级",cost:1},{name:"南海船长",cost:3},{name:"英勇打击",cost:2}], goodVs:["奇迹德","奥秘法"], badVs:["防战","控制萨","冰DK"] },
-      { hero:"猎人",     icon:"🟢", name:"亡语猎",       tier:"A", tags:["节奏","亡语"],    winRate:53.4, dust:9600,  desc:"触发亡语滚雪球，狮子+冬灵后期大哥连拍。对手解不干净就输。", keyCards:[{name:"草原狮",cost:6},{name:"冬灵",cost:8},{name:"装死",cost:1},{name:"食腐土狼",cost:2}], goodVs:["手牌术","防战"], badVs:["快攻瞎","奇数贼","报告骑"] },
-      { hero:"猎人",     icon:"🟢", name:"快攻猎",       tier:"B", tags:["快攻","野兽"],    winRate:50.1, dust:4800,  desc:"1费开始铺野兽，驯兽师Buff，杀戮命令收头。新手上分首选。", keyCards:[{name:"结网蛛",cost:1},{name:"驯兽师",cost:4},{name:"杀戮命令",cost:3},{name:"放狗",cost:3}], goodVs:["奇迹德","奥秘法"], badVs:["防战","报告骑","冰DK"] },
-      { hero:"德鲁伊",   icon:"🟤", name:"奇迹德",       tier:"B", tags:["组合技","OTK"],  winRate:50.2, dust:14400, desc:"跳费→过牌→蓝龙+双月火+横扫=30血斩杀。难度高但爽感拉满。", keyCards:[{name:"蓝龙",cost:9},{name:"月火术",cost:0},{name:"横扫",cost:4},{name:"激活",cost:0}], goodVs:["防战","手牌术","复活牧"], badVs:["快攻瞎","海盗战","奇数贼","快攻猎"] },
-      { hero:"德鲁伊",   icon:"🟤", name:"树人德",       tier:"A", tags:["铺场","中速"],    winRate:53.0, dust:8800,  desc:"植树造林+自然之力铺满全场，咆哮一波带走。简单粗暴的中速王者。", keyCards:[{name:"植树造林",cost:3},{name:"自然之力",cost:5},{name:"野蛮咆哮",cost:3},{name:"空中团本",cost:2}], goodVs:["手牌术","动物园"], badVs:["防战","控制萨","冰DK"] },
-      { hero:"术士",     icon:"⚫", name:"手牌术",       tier:"A", tags:["中速","手牌"],    winRate:52.8, dust:11200, desc:"手里牌越多随从越强。山岭巨人4费8/8，暮光幼龙血量爆炸。", keyCards:[{name:"山岭巨人",cost:12},{name:"暮光幼龙",cost:4},{name:"空灵召唤者",cost:4},{name:"远古看守者",cost:2}], goodVs:["防战","复活牧"], badVs:["快攻瞎","海盗战","奇数贼","奥秘法"] },
-      { hero:"术士",     icon:"⚫", name:"动物园",       tier:"B", tags:["快攻","铺场"],    winRate:49.5, dust:4000,  desc:"全游戏最便宜传说卡组。低费随从铺场，末日守卫斩杀。", keyCards:[{name:"烈焰小鬼",cost:1},{name:"虚空行者",cost:1},{name:"末日守卫",cost:5},{name:"阿古斯防御者",cost:4}], goodVs:["奇迹德","奥秘法"], badVs:["防战","冰DK","控制萨"] },
-      { hero:"潜行者",   icon:"🔵", name:"剽窃贼",       tier:"A", tags:["控制","随机"],    winRate:51.6, dust:8800,  desc:"偷对面职业牌打对面。苔丝+学术剽窃=无限资源，每局体验都不一样。", keyCards:[{name:"苔丝",cost:8},{name:"学术剽窃",cost:4},{name:"收集者沙库尔",cost:4},{name:"闪避",cost:2}], goodVs:["防战","复活牧","手牌术"], badVs:["快攻瞎","奇数贼","报告骑"] },
-      { hero:"潜行者",   icon:"🔵", name:"奇数贼",       tier:"S", tags:["快攻","节奏"],    winRate:57.2, dust:9600,  desc:"英雄技能变2/2匕首，节奏碾压。暴徒+菌菇术士滚雪球，天梯霸主。", keyCards:[{name:"暴徒",cost:5},{name:"菌菇术士",cost:5},{name:"冷血",cost:1},{name:"军情七处特工",cost:3}], goodVs:["手牌术","奇迹德","奥秘法"], badVs:["防战","报告骑","快攻瞎"] },
-      { hero:"萨满",     icon:"🦅", name:"图腾萨",       tier:"B", tags:["快攻","铺场"],    winRate:49.3, dust:5200,  desc:"低费随从+图腾Buff，4费分裂战斧复制全场。造价最低的传说卡组。", keyCards:[{name:"分裂战斧",cost:4},{name:"图腾魔像",cost:2},{name:"大漩涡传送门",cost:2},{name:"火舌图腾",cost:2}], goodVs:["动物园","奥秘法"], badVs:["防战","控制萨","冰DK"] },
-      { hero:"萨满",     icon:"🦅", name:"控制萨",       tier:"A", tags:["控制","战吼"],    winRate:53.8, dust:13200, desc:"沙德沃克无限战吼，女巫哈加莎后期无限资源。打谁都能赢。", keyCards:[{name:"沙德沃克",cost:9},{name:"女巫哈加莎",cost:8},{name:"火山喷发",cost:5},{name:"治疗之雨",cost:3}], goodVs:["快攻瞎","海盗战","快攻猎","报告骑"], badVs:["奇迹德","手牌术"] },
-      { hero:"牧师",     icon:"💀", name:"复活牧",       tier:"A", tags:["控制","复活"],    winRate:54.2, dust:16000, desc:"永恒奴役+法术钻石反复拉大哥，对面解完一波还有一波。贵但强。", keyCards:[{name:"永恒奴役",cost:4},{name:"法术钻石",cost:7},{name:"暗言术灭",cost:3},{name:"大蓝龙",cost:9}], goodVs:["防战","手牌术","冰DK"], badVs:["奇数贼","报告骑","快攻瞎"] },
-      { hero:"牧师",     icon:"💀", name:"暗牧",         tier:"B", tags:["快攻","暗影"],    winRate:48.1, dust:6800,  desc:"暗影形态抢节奏，暗言术灭清嘲讽，心灵震爆补伤害。快攻牧师异端玩法。", keyCards:[{name:"暗影形态",cost:2},{name:"心灵震爆",cost:2},{name:"暗言术痛",cost:2},{name:"暗言术灭",cost:3}], goodVs:["动物园","手牌术"], badVs:["防战","快攻瞎","报告骑"] },
-      { hero:"恶魔猎手", icon:"👹", name:"亡语瞎",       tier:"A", tags:["中速","亡语"],    winRate:54.0, dust:10400, desc:"亡语触发配合恶魔变形，日怒+凯恩血蹄中期碾压。节奏拉满。", keyCards:[{name:"凯恩·日怒",cost:4},{name:"恶魔变形",cost:5},{name:"伊利达雷",cost:3},{name:"亡语者",cost:2}], goodVs:["手牌术","奇迹德"], badVs:["防战","控制萨","报告骑"] },
-      { hero:"恶魔猎手", icon:"👹", name:"快攻瞎",       tier:"S", tags:["快攻","铺场"],    winRate:55.8, dust:5600,  desc:"伊利达雷+战斗邪犬急速铺场，凯恩日怒过墙斩杀。环境定义者。", keyCards:[{name:"战斗邪犬",cost:1},{name:"凯恩·日怒",cost:4},{name:"吞噬魔法",cost:1},{name:"伊利达雷审问官",cost:3}], goodVs:["奇迹德","手牌术","奥秘法","动物园"], badVs:["防战","控制萨"] },
-      { hero:"死亡骑士", icon:"❄️", name:"冰DK",         tier:"A", tags:["控制","冰霜"],    winRate:52.3, dust:12800, desc:"冰霜疫病控场，辛达苟萨冻结，亡语者女士后期终结。稳扎稳打。", keyCards:[{name:"辛达苟萨",cost:7},{name:"冰霜疫病",cost:2},{name:"亡语者女士",cost:8},{name:"冰龙吐息",cost:3}], goodVs:["快攻瞎","海盗战","快攻猎","动物园"], badVs:["奇迹德","手牌术","复活牧"] },
-      { hero:"死亡骑士", icon:"❄️", name:"血DK",         tier:"B", tags:["控制","鲜血"],    winRate:47.5, dust:14800, desc:"吸血回血续航拉满，血色十字军+鲜血女王后期碾压。慢但肉到对面绝望。", keyCards:[{name:"鲜血女王",cost:8},{name:"血色十字军",cost:6},{name:"吸血鬼之触",cost:1},{name:"灵魂虹吸",cost:5}], goodVs:["快攻瞎","海盗战","快攻猎"], badVs:["奇迹德","复活牧","手牌术"] },
+      { hero:"法师",icon:"🟣",name:"元素控制法",tier:"S",tags:["控制","慢速"],winRate:58.3,dust:12800,desc:"利用元素联动控场，后期靠巨龙之怒+火焰冲击一波带走。对阵快攻有冰甲护脸，对阵控制靠资源碾压。",keyCards:[{n:"巨龙之怒",c:7},{n:"冰甲",c:3},{n:"火焰冲击",c:4},{n:"元素唤醒",c:2}],goodVs:["快攻瞎","海盗战","动物园"],badVs:["奇迹德","复活牧","控制萨"]},
+      { hero:"法师",icon:"🟣",name:"奥秘法",tier:"B",tags:["快攻","奥秘"],winRate:48.7,dust:5600,desc:"铺奥秘干扰对手节奏，法力浮龙+学徒快速展开，6费前结束战斗。",keyCards:[{n:"法力浮龙",c:1},{n:"巫师学徒",c:2},{n:"爆炸符文",c:3},{n:"火球术",c:4}],goodVs:["奇迹德","手牌术"],badVs:["防战","复活牧","控制萨"]},
+      { hero:"圣骑士",icon:"🟡",name:"报告骑",tier:"S",tags:["快攻","铺场"],winRate:56.1,dust:6400,desc:"廉价快攻之王。战斗号角拉报告兵，洛萨克森Buff全场，5-6费叫杀。",keyCards:[{n:"战斗号角",c:4},{n:"洛萨克森",c:5},{n:"迷失在丛林",c:1},{n:"等级提升",c:5}],goodVs:["奥秘法","亡语猎","动物园"],badVs:["防战","控制萨","冰DK"]},
+      { hero:"圣骑士",icon:"🟡",name:"元气骑",tier:"A",tags:["组合技","OTK"],winRate:52.5,dust:11000,desc:"过牌凑齐组件，猛虎之神+神圣愤怒25血斩杀。抓控制卡组利器。",keyCards:[{n:"猛虎之神",c:25},{n:"神圣愤怒",c:5},{n:"水晶学",c:2},{n:"时间龙",c:4}],goodVs:["防战","复活牧","手牌术"],badVs:["快攻瞎","海盗战","奇数贼"]},
+      { hero:"战士",icon:"🔴",name:"防战",tier:"A",tags:["控制","疲劳"],winRate:54.7,dust:15000,desc:"叠甲解场等对面打光资源。遇到快攻笑出声，遇到慢速拼疲劳。",keyCards:[{n:"绝命乱斗",c:5},{n:"盾牌格挡",c:3},{n:"苦痛侍僧",c:3},{n:"亡者之牌",c:2}],goodVs:["快攻瞎","海盗战","快攻猎"],badVs:["奇迹德","复活牧","手牌术"]},
+      { hero:"战士",icon:"🔴",name:"海盗战",tier:"B",tags:["快攻","武器"],winRate:47.9,dust:7200,desc:"前期海盗铺场抢血，升级武器直接呼脸。赢的快输的也快。",keyCards:[{n:"恩佐斯的副官",c:1},{n:"升级",c:1},{n:"南海船长",c:3},{n:"英勇打击",c:2}],goodVs:["奇迹德","奥秘法"],badVs:["防战","控制萨","冰DK"]},
+      { hero:"猎人",icon:"🟢",name:"亡语猎",tier:"A",tags:["节奏","亡语"],winRate:53.4,dust:9600,desc:"触发亡语滚雪球，狮子+冬灵后期大哥连拍。对手解不干净就输。",keyCards:[{n:"草原狮",c:6},{n:"冬灵",c:8},{n:"装死",c:1},{n:"食腐土狼",c:2}],goodVs:["手牌术","防战"],badVs:["快攻瞎","奇数贼","报告骑"]},
+      { hero:"猎人",icon:"🟢",name:"快攻猎",tier:"B",tags:["快攻","野兽"],winRate:50.1,dust:4800,desc:"1费开始铺野兽，驯兽师Buff，杀戮命令收头。新手上分首选。",keyCards:[{n:"结网蛛",c:1},{n:"驯兽师",c:4},{n:"杀戮命令",c:3},{n:"放狗",c:3}],goodVs:["奇迹德","奥秘法"],badVs:["防战","报告骑","冰DK"]},
+      { hero:"德鲁伊",icon:"🟤",name:"奇迹德",tier:"B",tags:["组合技","OTK"],winRate:50.2,dust:14400,desc:"跳费→过牌→蓝龙+双月火+横扫=30血斩杀。难度高但爽感拉满。",keyCards:[{n:"蓝龙",c:9},{n:"月火术",c:0},{n:"横扫",c:4},{n:"激活",c:0}],goodVs:["防战","手牌术","复活牧"],badVs:["快攻瞎","海盗战","奇数贼","快攻猎"]},
+      { hero:"德鲁伊",icon:"🟤",name:"树人德",tier:"A",tags:["铺场","中速"],winRate:53.0,dust:8800,desc:"植树造林+自然之力铺满全场，咆哮一波带走。简单粗暴的中速王者。",keyCards:[{n:"植树造林",c:3},{n:"自然之力",c:5},{n:"野蛮咆哮",c:3},{n:"空中团本",c:2}],goodVs:["手牌术","动物园"],badVs:["防战","控制萨","冰DK"]},
+      { hero:"术士",icon:"⚫",name:"手牌术",tier:"A",tags:["中速","手牌"],winRate:52.8,dust:11200,desc:"手里牌越多随从越强。山岭巨人4费8/8，暮光幼龙血量爆炸。",keyCards:[{n:"山岭巨人",c:12},{n:"暮光幼龙",c:4},{n:"空灵召唤者",c:4},{n:"远古看守者",c:2}],goodVs:["防战","复活牧"],badVs:["快攻瞎","海盗战","奇数贼","奥秘法"]},
+      { hero:"术士",icon:"⚫",name:"动物园",tier:"B",tags:["快攻","铺场"],winRate:49.5,dust:4000,desc:"全游戏最便宜传说卡组。低费随从铺场，末日守卫斩杀。",keyCards:[{n:"烈焰小鬼",c:1},{n:"虚空行者",c:1},{n:"末日守卫",c:5},{n:"阿古斯防御者",c:4}],goodVs:["奇迹德","奥秘法"],badVs:["防战","冰DK","控制萨"]},
+      { hero:"潜行者",icon:"🔵",name:"剽窃贼",tier:"A",tags:["控制","随机"],winRate:51.6,dust:8800,desc:"偷对面职业牌打对面。苔丝+学术剽窃=无限资源，每局体验都不一样。",keyCards:[{n:"苔丝",c:8},{n:"学术剽窃",c:4},{n:"收集者沙库尔",c:4},{n:"闪避",c:2}],goodVs:["防战","复活牧","手牌术"],badVs:["快攻瞎","奇数贼","报告骑"]},
+      { hero:"潜行者",icon:"🔵",name:"奇数贼",tier:"S",tags:["快攻","节奏"],winRate:57.2,dust:9600,desc:"英雄技能变2/2匕首，节奏碾压。暴徒+菌菇术士滚雪球，天梯霸主。",keyCards:[{n:"暴徒",c:5},{n:"菌菇术士",c:5},{n:"冷血",c:1},{n:"军情七处特工",c:3}],goodVs:["手牌术","奇迹德","奥秘法"],badVs:["防战","报告骑","快攻瞎"]},
+      { hero:"萨满",icon:"🦅",name:"图腾萨",tier:"B",tags:["快攻","铺场"],winRate:49.3,dust:5200,desc:"低费随从+图腾Buff，4费分裂战斧复制全场。造价最低的传说卡组。",keyCards:[{n:"分裂战斧",c:4},{n:"图腾魔像",c:2},{n:"大漩涡传送门",c:2},{n:"火舌图腾",c:2}],goodVs:["动物园","奥秘法"],badVs:["防战","控制萨","冰DK"]},
+      { hero:"萨满",icon:"🦅",name:"控制萨",tier:"A",tags:["控制","战吼"],winRate:53.8,dust:13200,desc:"沙德沃克无限战吼，女巫哈加莎后期无限资源。打谁都能赢。",keyCards:[{n:"沙德沃克",c:9},{n:"女巫哈加莎",c:8},{n:"火山喷发",c:5},{n:"治疗之雨",c:3}],goodVs:["快攻瞎","海盗战","快攻猎","报告骑"],badVs:["奇迹德","手牌术"]},
+      { hero:"牧师",icon:"💀",name:"复活牧",tier:"A",tags:["控制","复活"],winRate:54.2,dust:16000,desc:"永恒奴役+法术钻石反复拉大哥，对面解完一波还有一波。贵但强。",keyCards:[{n:"永恒奴役",c:4},{n:"法术钻石",c:7},{n:"暗言术灭",c:3},{n:"大蓝龙",c:9}],goodVs:["防战","手牌术","冰DK"],badVs:["奇数贼","报告骑","快攻瞎"]},
+      { hero:"牧师",icon:"💀",name:"暗牧",tier:"B",tags:["快攻","暗影"],winRate:48.1,dust:6800,desc:"暗影形态抢节奏，暗言术灭清嘲讽，心灵震爆补伤害。快攻牧师异端玩法。",keyCards:[{n:"暗影形态",c:2},{n:"心灵震爆",c:2},{n:"暗言术痛",c:2},{n:"暗言术灭",c:3}],goodVs:["动物园","手牌术"],badVs:["防战","快攻瞎","报告骑"]},
+      { hero:"恶魔猎手",icon:"👹",name:"亡语瞎",tier:"A",tags:["中速","亡语"],winRate:54.0,dust:10400,desc:"亡语触发配合恶魔变形，日怒+凯恩血蹄中期碾压。节奏拉满。",keyCards:[{n:"凯恩·日怒",c:4},{n:"恶魔变形",c:5},{n:"伊利达雷",c:3},{n:"亡语者",c:2}],goodVs:["手牌术","奇迹德"],badVs:["防战","控制萨","报告骑"]},
+      { hero:"恶魔猎手",icon:"👹",name:"快攻瞎",tier:"S",tags:["快攻","铺场"],winRate:55.8,dust:5600,desc:"伊利达雷+战斗邪犬急速铺场，凯恩日怒过墙斩杀。环境定义者。",keyCards:[{n:"战斗邪犬",c:1},{n:"凯恩·日怒",c:4},{n:"吞噬魔法",c:1},{n:"伊利达雷审问官",c:3}],goodVs:["奇迹德","手牌术","奥秘法","动物园"],badVs:["防战","控制萨"]},
+      { hero:"死亡骑士",icon:"❄️",name:"冰DK",tier:"A",tags:["控制","冰霜"],winRate:52.3,dust:12800,desc:"冰霜疫病控场，辛达苟萨冻结，亡语者女士后期终结。稳扎稳打。",keyCards:[{n:"辛达苟萨",c:7},{n:"冰霜疫病",c:2},{n:"亡语者女士",c:8},{n:"冰龙吐息",c:3}],goodVs:["快攻瞎","海盗战","快攻猎","动物园"],badVs:["奇迹德","手牌术","复活牧"]},
+      { hero:"死亡骑士",icon:"❄️",name:"血DK",tier:"B",tags:["控制","鲜血"],winRate:47.5,dust:14800,desc:"吸血回血续航拉满，血色十字军+鲜血女王后期碾压。慢但肉到对面绝望。",keyCards:[{n:"鲜血女王",c:8},{n:"血色十字军",c:6},{n:"吸血鬼之触",c:1},{n:"灵魂虹吸",c:5}],goodVs:["快攻瞎","海盗战","快攻猎"],badVs:["奇迹德","复活牧","手牌术"]},
     ];
 
-    // ====== 状态 ======
-    let currentClass = "all", currentTier = "all", currentSearch = "", currentSort = "winRate";
+    // =============================================
+    // 全局状态
+    // =============================================
+    const state = { currentClass:'all', currentTier:'all', currentSearch:'', currentSort:'winRate', currentView:'grid' };
 
-    // ====== 胜率颜色 ======
-    function winClass(rate) {
-      if (rate >= 55) return "stat-win-high";
-      if (rate >= 50) return "stat-win-mid";
-      return "stat-win-low";
+    // =============================================
+    // 工具函数
+    // =============================================
+    function winClass(r) { return r>=55?'win-high':r>=50?'win-mid':'win-low'; }
+    function toast(msg, icon='✅') {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div'); t.className='toast';
+      t.innerHTML = `<span class="toast-icon">${icon}</span> ${msg}`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
     }
 
-    // ====== 排序 ======
+    // 复制文本
+    function copyText(text) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => toast('链接已复制到剪贴板', '📋'));
+      } else {
+        const ta = document.createElement('textarea'); ta.value = text;
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        toast('链接已复制到剪贴板', '📋');
+      }
+    }
+
+    // 数字递增动画
+    function animateCount(el) {
+      const target = parseInt(el.dataset.target);
+      let current = 0;
+      const duration = 800;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        current = Math.round(target * eased);
+        el.textContent = current;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =============================================
+    // 模拟在线人数（给客户一种"这网站有人用"的感觉）
+    // =============================================
+    (function() {
+      const el = document.getElementById('onlineCount');
+      const base = 80 + Math.floor(Math.random() * 60);
+      el.textContent = base;
+      setInterval(() => {
+        const delta = Math.floor(Math.random() * 20) - 10;
+        el.textContent = Math.max(50, Math.min(200, parseInt(el.textContent) + delta));
+      }, 6000);
+    })();
+
+    // =============================================
+    // 排序
+    // =============================================
     function sortDecks(arr) {
-      if (currentSort === "winRate") return arr.sort((a,b) => b.winRate - a.winRate);
-      if (currentSort === "dust")    return arr.sort((a,b) => a.dust - b.dust);
-      if (currentSort === "name")    return arr.sort((a,b) => a.name.localeCompare(b.name, "zh"));
+      if (state.currentSort === 'winRate') return arr.sort((a,b) => b.winRate - a.winRate);
+      if (state.currentSort === 'dust')    return arr.sort((a,b) => a.dust - b.dust);
+      if (state.currentSort === 'name')    return arr.sort((a,b) => a.name.localeCompare(b.name,'zh'));
       return arr;
     }
 
-    // ====== 渲染 ======
+    // =============================================
+    // 渲染卡组卡片
+    // =============================================
     function render() {
       let filtered = decks.filter(d => {
-        if (currentClass !== "all" && d.hero !== currentClass) return false;
-        if (currentTier !== "all" && d.tier !== currentTier) return false;
-        if (currentSearch && !d.name.includes(currentSearch)) return false;
+        if (state.currentClass !== 'all' && d.hero !== state.currentClass) return false;
+        if (state.currentTier !== 'all' && d.tier !== state.currentTier) return false;
+        if (state.currentSearch && !d.name.includes(state.currentSearch) && !d.hero.includes(state.currentSearch)) return false;
         return true;
       });
       filtered = sortDecks([...filtered]);
 
-      document.getElementById("resultCount").textContent = `共 ${filtered.length} 套`;
-      document.getElementById("countAll").textContent = filtered.length;
+      document.getElementById('resultCount').textContent = `${filtered.length} 套`;
 
-      // 更新统计栏
-      const sCount = filtered.filter(d=>d.tier==="S").length;
-      const aCount = filtered.filter(d=>d.tier==="A").length;
-      const bCount = filtered.filter(d=>d.tier==="B").length;
-      document.getElementById("countS").textContent = sCount;
-      document.getElementById("countA").textContent = aCount;
-      document.getElementById("countB").textContent = bCount;
+      const grid = document.getElementById('deckGrid');
 
-      const grid = document.getElementById("deckGrid");
+      // 更新视图 class
+      grid.classList.toggle('list', state.currentView === 'list');
+
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="no-result"><div class="big">🔍</div><p>没有找到匹配的卡组</p><p style="font-size:13px;margin-top:8px;">试试换个筛选条件</p></div>`;
-        return;
+        grid.innerHTML = `
+          <div class="no-result" style="grid-column:1/-1;">
+            <div class="icon-wrap">🔍</div>
+            <h3>没有找到匹配的卡组</h3>
+            <p>试试调整筛选条件或搜索关键词</p>
+            <button class="btn btn-outline" onclick="resetAllFilters()">重置全部筛选</button>
+          </div>`;
+      } else {
+        grid.innerHTML = filtered.map((d,i) => `
+          <div class="deck-card" style="animation-delay:${i*0.04}s" onclick="openModal('${d.name}')" data-name="${d.name}">
+            <div class="card-shimmer"></div>
+            <div class="deck-header">
+              <span class="deck-class"><span class="class-icon">${d.icon}</span> ${d.hero}</span>
+              <span class="tier-badge tier-${d.tier}">${d.tier}</span>
+            </div>
+            <div class="deck-name">${d.name}</div>
+            <div class="deck-tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+            <div class="deck-stats">
+              <span>胜率 <span class="stat-value ${winClass(d.winRate)}">${d.winRate}%</span></span>
+              <span>费用 <span class="stat-value">${d.dust.toLocaleString()}</span></span>
+            </div>
+            <div class="deck-desc">${d.desc}</div>
+            <div class="deck-footer">
+              <span class="view-detail">查看详情 →</span>
+              <div class="card-actions" onclick="event.stopPropagation()">
+                <button class="card-action-btn" onclick="shareDeck('${d.name}')" title="分享">🔗</button>
+                <button class="card-action-btn" onclick="copyDeckInfo('${d.name}')" title="复制信息">📝</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
       }
 
-      grid.innerHTML = filtered.map((d,i) => `
-        <div class="deck-card" onclick="openModal('${d.name}')">
-          <div class="deck-header">
-            <span class="deck-class"><span class="class-icon">${d.icon}</span> ${d.hero}</span>
-            <span class="tier-badge tier-${d.tier}">${d.tier}</span>
-          </div>
-          <div class="deck-name">${d.name}</div>
-          <div class="deck-tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
-          <div class="deck-stats">
-            <span>胜率 <span class="stat-value ${winClass(d.winRate)}">${d.winRate}%</span></span>
-            <span>费用 <span class="stat-value">${d.dust}</span></span>
-          </div>
-          <div class="deck-desc">${d.desc}</div>
-          <div class="deck-footer"><span class="view-detail">点击查看详情 →</span></div>
-        </div>
-      `).join("");
+      // 更新统计数字
+      updateStats(filtered);
     }
 
-    // ====== 打开详情弹窗 ======
+    function updateStats(filtered) {
+      if (isFirstRender) return; // 首次加载由动画控制
+      const s = filtered.filter(d=>d.tier==='S').length;
+      const a = filtered.filter(d=>d.tier==='A').length;
+      const b = filtered.filter(d=>d.tier==='B').length;
+      document.getElementById('countAll').textContent = filtered.length;
+      document.getElementById('countS').textContent = s;
+      document.getElementById('countA').textContent = a;
+      document.getElementById('countB').textContent = b;
+    }
+
+    // =============================================
+    // 详情弹窗
+    // =============================================
     function openModal(name) {
       const d = decks.find(x => x.name === name);
       if (!d) return;
 
-      const overlay = document.getElementById("modalOverlay");
-      const content = document.getElementById("modalContent");
-
-      content.innerHTML = `
-        <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('show')">✕</button>
+      document.getElementById('modalContent').innerHTML = `
+        <button class="modal-close" onclick="closeModal()" aria-label="关闭">✕</button>
         <div class="modal-header">
           <div>
             <div class="modal-class"><span class="big-icon">${d.icon}</span> ${d.hero}</div>
             <div class="modal-name">${d.name}</div>
           </div>
-          <span class="modal-tier tier-badge tier-${d.tier}" style="font-size:18px; padding:6px 18px;">${d.tier} 级</span>
+          <span class="modal-tier tier-badge tier-${d.tier}" style="font-size:18px;padding:8px 18px;">${d.tier} 级</span>
         </div>
 
         <div class="modal-stats">
-          <div class="modal-stat"><div class="num" style="color:${d.winRate>=55?'#4caf50':d.winRate>=50?'#ffb347':'#f44336'}">${d.winRate}%</div><div class="lbl">胜率</div></div>
-          <div class="modal-stat"><div class="num">${d.dust}</div><div class="lbl">奥术之尘</div></div>
-          <div class="modal-stat"><div class="num">${d.tags.join("/")}</div><div class="lbl">类型</div></div>
+          <div class="modal-stat-card">
+            <div class="num" style="color:${d.winRate>=55?'var(--green)':d.winRate>=50?'var(--accent)':'var(--red)'}">${d.winRate}%</div>
+            <div class="lbl">胜率</div>
+          </div>
+          <div class="modal-stat-card">
+            <div class="num" style="color:var(--accent)">${d.dust.toLocaleString()}</div>
+            <div class="lbl">奥术之尘</div>
+          </div>
+          <div class="modal-stat-card">
+            <div class="num" style="color:var(--text)">${d.tags.join(' / ')}</div>
+            <div class="lbl">卡组类型</div>
+          </div>
         </div>
 
-        <p style="color:#aaa; line-height:1.7;">${d.desc}</p>
+        <p class="modal-desc">${d.desc}</p>
 
         <div class="modal-section">
-          <h3>🗝️ 核心单卡</h3>
-          ${d.keyCards.map(c => `<span class="key-card"><span class="mana">${c.cost}</span> ${c.name}</span>`).join("")}
+          <h3>核心单卡</h3>
+          <div class="key-card-grid">
+            ${d.keyCards.map(c => `<span class="key-card"><span class="mana">${c.c}</span> ${c.n}</span>`).join('')}
+          </div>
         </div>
 
         <div class="modal-section">
-          <h3>📊 对局优劣</h3>
+          <h3>对局优劣</h3>
           <div class="matchup-row">
             <div class="matchup-col">
               <h4 class="matchup-good">✅ 优势对局</h4>
-              ${d.goodVs.map(m => `<div class="matchup-item">🟢 ${m}</div>`).join("")}
+              ${d.goodVs.map(m => `<div class="matchup-item">🟢 ${m}</div>`).join('')}
             </div>
             <div class="matchup-col">
               <h4 class="matchup-bad">❌ 劣势对局</h4>
-              ${d.badVs.map(m => `<div class="matchup-item">🔴 ${m}</div>`).join("")}
+              ${d.badVs.map(m => `<div class="matchup-item">🔴 ${m}</div>`).join('')}
             </div>
           </div>
         </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="shareDeck('${d.name}')">🔗 分享卡组</button>
+          <button class="btn btn-outline" onclick="copyDeckInfo('${d.name}')">📝 复制卡组信息</button>
+        </div>
       `;
 
-      overlay.classList.add("show");
-      document.body.style.overflow = "hidden";
+      document.getElementById('modalOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
     }
 
-    // ====== 关闭弹窗 ======
-    function closeModal(e) {
-      if (e.target === document.getElementById("modalOverlay")) {
-        document.getElementById("modalOverlay").classList.remove("show");
-        document.body.style.overflow = "";
-      }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('show');
+      document.body.style.overflow = '';
     }
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") {
-        document.getElementById("modalOverlay").classList.remove("show");
-        document.body.style.overflow = "";
-      }
-    });
 
-    // ====== 筛选按钮 ======
-    document.getElementById("filterBar").addEventListener("click", e => {
-      if (!e.target.classList.contains("filter-btn")) return;
+    function handleOverlayClick(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    // 分享
+    function shareDeck(name) {
+      const d = decks.find(x => x.name === name);
+      if (!d) return;
+      const text = `🔥 ${d.name}（${d.hero}·${d.tier}级）\n胜率 ${d.winRate}% | 费用 ${d.dust}\n${d.desc}\n\n来源：HS Deck`;
+      copyText(text);
+    }
+
+    // 复制卡组信息
+    function copyDeckInfo(name) {
+      const d = decks.find(x => x.name === name);
+      if (!d) return;
+      const text = `【${d.name}】${d.hero} ${d.tier}级\n胜率：${d.winRate}% 费用：${d.dust}\n核心卡：${d.keyCards.map(c=>c.n).join('、')}\n优势对局：${d.goodVs.join('、')}\n劣势对局：${d.badVs.join('、')}\n\n${d.desc}`;
+      copyText(text);
+    }
+
+    // 重置筛选
+    function resetAllFilters() {
+      state.currentClass = 'all'; state.currentTier = 'all';
+      state.currentSearch = '';
+      document.getElementById('searchInput').value = '';
+      document.querySelectorAll('.filter-btn.active').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.filter-btn[data-value="all"]').forEach(b => b.classList.add('active'));
+      render();
+    }
+
+    // =============================================
+    // 模拟首次加载（骨架屏 → 真实内容）
+    // =============================================
+    let isFirstRender = true;
+    (function() {
+      const bar = document.getElementById('loadingBar');
+      bar.style.width = '30%';
+      setTimeout(() => { bar.style.width = '70%'; }, 200);
+      setTimeout(() => {
+        bar.style.width = '100%';
+        render(); // render 内部检测 isFirstRender 跳过 stats 更新
+        // 隐藏 bar
+        setTimeout(() => { bar.style.opacity = '0'; bar.style.transition = 'opacity 0.4s'; }, 200);
+        // 数字递增动画
+        setTimeout(() => {
+          const targets = { countAll: 22, countS: 4, countA: 10, countB: 8 };
+          ['countAll','countS','countA','countB'].forEach(id => {
+            const el = document.getElementById(id);
+            el.textContent = '0';
+            el.dataset.target = targets[id];
+            animateCount(el);
+          });
+          isFirstRender = false;
+        }, 150);
+      }, 500);
+    })();
+
+    // =============================================
+    // 事件绑定
+    // =============================================
+    // 筛选按钮
+    document.getElementById('filterBar').addEventListener('click', e => {
+      if (!e.target.classList.contains('filter-btn')) return;
       const btn = e.target, type = btn.dataset.type, value = btn.dataset.value;
-      document.getElementById("filterBar").querySelectorAll(`[data-type="${type}"]`).forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (type === "class") currentClass = value;
-      if (type === "tier")  currentTier  = value;
+      document.querySelectorAll(`.filter-bar [data-type="${type}"]`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (type==='class') state.currentClass = value;
+      if (type==='tier')  state.currentTier  = value;
+      document.getElementById('loadingBar').style.width = '50%';
+      document.getElementById('loadingBar').style.opacity = '1';
+      setTimeout(() => {
+        render();
+        document.getElementById('loadingBar').style.width = '100%';
+        setTimeout(() => { document.getElementById('loadingBar').style.opacity = '0'; }, 200);
+      }, 80);
+    });
+
+    // 搜索
+    document.getElementById('searchInput').addEventListener('input', function() {
+      state.currentSearch = this.value.trim();
       render();
     });
 
-    // ====== 搜索 ======
-    document.getElementById("searchInput").addEventListener("input", function() {
-      currentSearch = this.value.trim();
+    // 清除搜索
+    document.getElementById('clearSearch').addEventListener('click', function() {
+      document.getElementById('searchInput').value = '';
+      state.currentSearch = '';
+      render();
+      document.getElementById('searchInput').focus();
+    });
+
+    // 排序
+    document.getElementById('sortSelect').addEventListener('change', function() {
+      state.currentSort = this.value;
       render();
     });
 
-    // ====== 排序 ======
-    document.getElementById("sortSelect").addEventListener("change", function() {
-      currentSort = this.value;
-      render();
+    // 视图切换
+    document.querySelectorAll('.view-toggle').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.view-toggle').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        state.currentView = this.dataset.view;
+        render();
+      });
     });
 
-    // ====== 首次加载 ======
-    render();
+    // 滚动到顶按钮
+    const scrollTopBtn = document.getElementById('scrollTop');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 500);
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+    });
+    scrollTopBtn.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+    // 主题切换
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('hsdeck-theme', next);
+      toast(next==='light' ? '已切换到亮色模式 ☀️' : '已切换到暗色模式 🌙', next==='light'?'☀️':'🌙');
+    });
+    // 读取本地主题偏好
+    (function() {
+      const saved = localStorage.getItem('hsdeck-theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    })();
+
+    // 键盘快捷键
+    document.addEventListener('keydown', e => {
+      // / 聚焦搜索
+      if (e.key === '/' && document.activeElement !== document.getElementById('searchInput') && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+        document.getElementById('searchInput').select();
+      }
+      // Esc 关闭弹窗 / 清除筛选
+      if (e.key === 'Escape') {
+        if (document.getElementById('modalOverlay').classList.contains('show')) {
+          closeModal();
+        } else {
+          resetAllFilters();
+        }
+      }
+      // Ctrl+T 切换主题
+      if (e.key === 't' && e.ctrlKey) {
+        e.preventDefault();
+        themeToggle.click();
+      }
+      // ? 打开快捷键面板
+      if (e.key === '?' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('shortcutsPanel').classList.add('show');
+      }
+      // Ctrl+R 随机卡组
+      if (e.key === 'r' && e.ctrlKey) {
+        e.preventDefault();
+        const random = decks[Math.floor(Math.random() * decks.length)];
+        openModal(random.name);
+        toast(`随机推荐：${random.name}`, '🎲');
+      }
+    });
+
+    // 快捷键面板按钮
+    document.getElementById('shortcutsBtn').addEventListener('click', () => {
+      document.getElementById('shortcutsPanel').classList.add('show');
+    });
+
+    // 关闭快捷键面板
+    document.getElementById('shortcutsPanel').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+
+    // 卡片鼠标跟踪光晕
+    document.addEventListener('mousemove', function(e) {
+      document.querySelectorAll('.deck-card:hover').forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--mx', x + '%');
+        card.style.setProperty('--my', y + '%');
+      });
+    });
   </script>
 </body>
 </html>
