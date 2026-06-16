@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="炉石传说卡牌查询 — 按职业、费用、稀有度、类型、扩展包、机制筛选">
+  <title>卡牌查询 — HS Deck</title>
+  <link rel="stylesheet" href="css/shared.css">
+  <style>
+    /* ====== 搜索 Hero 区 ====== */
+    .search-hero {
+      background: var(--surface2); padding: 32px 24px;
+      border-bottom: 1px solid var(--border); text-align: center;
+      transition: background 0.4s;
+    }
+    .search-hero h2 { font-size: 22px; margin-bottom: 8px; color: var(--text); }
+    .search-hero p { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+    .hero-search-wrap {
+      position: relative; max-width: 560px; margin: 0 auto;
+    }
+    .hero-search-input {
+      width: 100%; padding: 14px 48px 14px 48px; border-radius: 28px;
+      background: var(--surface); border: 2px solid var(--border); color: var(--text);
+      font-size: 16px; outline: none; transition: border-color 0.3s;
+    }
+    .hero-search-input:focus { border-color: var(--accent); }
+    .hero-search-input::placeholder { color: var(--text3); }
+    .hero-search-icon {
+      position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+      font-size: 18px; color: var(--text3); pointer-events: none;
+    }
+    .hero-search-clear {
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      background: var(--surface2); border: none; color: var(--text3);
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      font-size: 14px; display: none; align-items: center; justify-content: center;
+    }
+    .hero-search-input:not(:placeholder-shown) ~ .hero-search-clear { display: flex; }
+
+    /* ====== 筛选区 ====== */
+    .filter-section {
+      background: var(--surface); padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.4s;
+    }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .filter-row:last-child { margin-bottom: 0; }
+    .filter-label { font-size: 12px; color: var(--text3); font-weight: 600; letter-spacing: 0.5px; min-width: 40px; }
+    .filter-btn {
+      padding: 5px 12px; border-radius: 16px; border: 1px solid var(--border);
+      background: transparent; color: var(--text2); font-size: 11px; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap; font-weight: 500;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .filter-select {
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 16px; font-size: 12px; outline: none;
+      cursor: pointer; font-weight: 500;
+    }
+    .filter-result {
+      font-size: 12px; color: var(--text3); margin-left: auto; white-space: nowrap;
+    }
+
+    /* ====== 主内容 ====== */
+    .main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    /* ====== 卡牌卡片 ====== */
+    .card-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; cursor: default;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative; overflow: hidden;
+      animation: card-in 0.35s ease both;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card-item:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); border-color: var(--accent); }
+    .card-item.rarity-传说 { border-left: 3px solid #ff8c42; }
+    .card-item.rarity-史诗 { border-left: 3px solid #c084fc; }
+    .card-item.rarity-稀有 { border-left: 3px solid #60a5fa; }
+    .card-item.rarity-普通 { border-left: 3px solid var(--border); }
+    .card-item.rarity-基本 { border-left: 3px solid var(--border); }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-cost {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--blue); color: white; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .card-name { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; line-height: 1.3; }
+    .card-type-tag { font-size: 10px; color: var(--text3); background: var(--surface2); padding: 1px 6px; border-radius: 4px; }
+    .card-mid { display: flex; gap: 6px; flex-wrap: wrap; }
+    .card-class-tag { font-size: 10px; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--text2); }
+    .card-rarity-tag { font-size: 10px; padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+    .rarity-传说-tag { color: #ff8c42; }
+    .rarity-史诗-tag { color: #c084fc; }
+    .rarity-稀有-tag { color: #60a5fa; }
+    .rarity-普通-tag, .rarity-基本-tag { color: var(--text3); }
+    .card-effect { font-size: 11px; color: var(--text2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--text3); }
+    .card-stats { display: flex; gap: 4px; }
+    .card-stat { background: var(--surface2); padding: 1px 6px; border-radius: 4px; }
+    .card-set-tag { background: var(--surface2); padding: 1px 8px; border-radius: 10px; }
+
+    /* ====== 骨架屏 ====== */
+    .sk-card-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; height: 140px;
+    }
+
+    /* ====== 响应式 ====== */
+    @media (max-width: 768px) {
+      .search-hero { padding: 20px 14px; }
+      .hero-search-input { font-size: 14px; padding: 12px 40px 12px 40px; }
+      .filter-section { padding: 10px 14px; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+      .card-item { padding: 10px; }
+      .card-name { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部加载条 -->
+  <div id="loadingBar"></div>
+
+  <!-- ====== 导航栏 ====== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">🔥 HS Deck</a>
+      <ul class="nav-links">
+        <li><a href="index.html">卡组推荐</a></li>
+        <li><a href="meta.html">环境数据</a></li>
+        <li><a href="cards.html">卡牌查询</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <button class="nav-icon-btn" id="themeToggle" title="切换主题" aria-label="切换亮色/暗色主题">
+        🌓<span class="theme-dot"></span>
+      </button>
+      <button class="nav-icon-btn" id="shortcutsBtn" title="快捷键 (?)" aria-label="查看快捷键">⌨️</button>
+    </div>
+  </nav>
+
+  <!-- ====== 搜索 Hero ====== -->
+  <div class="search-hero">
+    <h2>🔍 卡牌查询</h2>
+    <p>搜索卡牌名称、效果文字，或使用下方筛选条件精确查找</p>
+    <div class="hero-search-wrap">
+      <span class="hero-search-icon">🔍</span>
+      <input type="text" class="hero-search-input" id="cardSearchInput" placeholder="输入卡牌名称或效果关键词…" autocomplete="off">
+      <button class="hero-search-clear" id="heroSearchClear">✕</button>
+    </div>
+  </div>
+
+  <!-- ====== 筛选区 ====== -->
+  <div class="filter-section" id="filterSection">
+    <div class="filter-row">
+      <span class="filter-label">职业</span>
+      <button class="filter-btn active" data-filter="class" data-value="all">全部</button>
+      <button class="filter-btn" data-filter="class" data-value="法师">法师</button>
+      <button class="filter-btn" data-filter="class" data-value="圣骑士">圣骑士</button>
+      <button class="filter-btn" data-filter="class" data-value="战士">战士</button>
+      <button class="filter-btn" data-filter="class" data-value="猎人">猎人</button>
+      <button class="filter-btn" data-filter="class" data-value="德鲁伊">德鲁伊</button>
+      <button class="filter-btn" data-filter="class" data-value="术士">术士</button>
+      <button class="filter-btn" data-filter="class" data-value="潜行者">潜行者</button>
+      <button class="filter-btn" data-filter="class" data-value="萨满">萨满</button>
+      <button class="filter-btn" data-filter="class" data-value="牧师">牧师</button>
+      <button class="filter-btn" data-filter="class" data-value="恶魔猎手">恶魔猎手</button>
+      <button class="filter-btn" data-filter="class" data-value="死亡骑士">死亡骑士</button>
+      <button class="filter-btn" data-filter="class" data-value="中立">中立</button>
+      <span class="filter-result" id="filterResult">180 张</span>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">费用</span>
+      <select class="filter-select" id="costMin">
+        <option value="all">最低</option>
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7+</option>
+      </select>
+      <span style="color:var(--text3);">—</span>
+      <select class="filter-select" id="costMax">
+        <option value="all">最高</option>
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7+</option>
+      </select>
+      <span class="filter-label" style="margin-left:8px;">稀有度</span>
+      <button class="filter-btn active" data-filter="rarity" data-value="all">全部</button>
+      <button class="filter-btn" data-filter="rarity" data-value="基本">基本</button>
+      <button class="filter-btn" data-filter="rarity" data-value="普通">普通</button>
+      <button class="filter-btn" data-filter="rarity" data-value="稀有">稀有</button>
+      <button class="filter-btn" data-filter="rarity" data-value="史诗">史诗</button>
+      <button class="filter-btn" data-filter="rarity" data-value="传说">传说</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">类型</span>
+      <button class="filter-btn active" data-filter="type" data-value="all">全部</button>
+      <button class="filter-btn" data-filter="type" data-value="随从">随从</button>
+      <button class="filter-btn" data-filter="type" data-value="法术">法术</button>
+      <button class="filter-btn" data-filter="type" data-value="武器">武器</button>
+      <button class="filter-btn" data-filter="type" data-value="英雄">英雄</button>
+      <span class="filter-label" style="margin-left:8px;">扩展包</span>
+      <select class="filter-select" id="setFilter">
+        <option value="all">全部扩展包</option>
+      </select>
+      <span class="filter-label" style="margin-left:8px;">机制</span>
+      <button class="filter-btn" data-filter="mechanic" data-value="战吼">战吼</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="亡语">亡语</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="嘲讽">嘲讽</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="冲锋">冲锋</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="突袭">突袭</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="圣盾">圣盾</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="吸血">吸血</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="潜行">潜行</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="发现">发现</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="伤害">伤害</button>
+      <button class="filter-btn" data-filter="mechanic" data-value="抽牌">抽牌</button>
+    </div>
+  </div>
+
+  <!-- ====== 主内容 ====== -->
+  <div class="main">
+    <div class="cards-grid" id="cardsGrid">
+      <!-- 骨架屏 -->
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+      <div class="sk-card-item skeleton"><div class="sk-line mid"></div><div class="sk-line"></div><div class="sk-line short"></div></div>
+    </div>
+  </div>
+
+  <!-- ====== Toast 容器 ====== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ====== 滚动到顶 ====== -->
+  <button class="scroll-top" id="scrollTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+  <!-- ====== 快捷键面板 ====== -->
+  <div class="shortcuts-panel" id="shortcutsPanel">
+    <div class="shortcuts-card" onclick="event.stopPropagation()">
+      <h3>⌨️ 快捷键</h3>
+      <div class="shortcut-row"><span class="shortcut-desc">聚焦搜索</span><span class="kbd">/</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">切换主题</span><span class="kbd">Ctrl + T</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">显示快捷键</span><span class="kbd">?</span></div>
+      <p style="margin-top:16px;font-size:12px;color:var(--text3);">点击空白处关闭</p>
+    </div>
+  </div>
+
+  <!-- ====== 底部 ====== -->
+  <footer class="footer">
+    <p>卡牌数据为手动策划，包含标准模式核心卡牌</p>
+    <p style="margin-top:4px;">© 2026 <a href="index.html">HS Deck</a> — Built with ❤️</p>
+  </footer>
+
+  <script src="js/shared.js"></script>
+  <script src="js/cards.js"></script>
+</body>
+</html>

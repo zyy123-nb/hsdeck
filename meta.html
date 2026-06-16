@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="炉石传说环境数据 — 职业胜率排行 · 热度分析 · 对阵分布">
+  <title>环境数据 — HS Deck</title>
+  <link rel="stylesheet" href="css/shared.css">
+  <style>
+    /* ====== 页面标题 ====== */
+    .page-hero {
+      background: var(--surface2); padding: 24px 24px 16px;
+      border-bottom: 1px solid var(--border); text-align: center;
+      transition: background 0.4s;
+    }
+    .page-hero h2 { font-size: 22px; margin-bottom: 4px; color: var(--text); }
+    .page-hero .update-info { font-size: 12px; color: var(--text3); }
+    .page-hero .update-info span { color: var(--accent); font-weight: 600; }
+
+    /* ====== 主内容 ====== */
+    .main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .charts-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    .chart-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: background 0.4s;
+    }
+    .chart-panel.full { grid-column: 1 / -1; }
+    .chart-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .chart-subtitle { font-size: 11px; color: var(--text3); margin-bottom: 12px; }
+    .chart-container { width: 100%; height: 380px; }
+
+    /* ====== 雷达图职业选择器 ====== */
+    .radar-class-selector {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .radar-class-btn {
+      padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border);
+      background: transparent; color: var(--text2); font-size: 11px; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .radar-class-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .radar-class-btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+
+    /* ====== 数据来源提示 ====== */
+    .data-note {
+      text-align: center; padding: 8px; font-size: 11px; color: var(--text3);
+      background: var(--surface2); border-radius: 8px; margin-top: 20px;
+    }
+
+    /* ====== 响应式 ====== */
+    @media (max-width: 768px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .chart-container { height: 300px; }
+      .main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部加载条 -->
+  <div id="loadingBar"></div>
+
+  <!-- ====== 导航栏 ====== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">🔥 HS Deck</a>
+      <ul class="nav-links">
+        <li><a href="index.html">卡组推荐</a></li>
+        <li><a href="meta.html">环境数据</a></li>
+        <li><a href="cards.html">卡牌查询</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <button class="nav-icon-btn" id="themeToggle" title="切换主题" aria-label="切换亮色/暗色主题">
+        🌓<span class="theme-dot"></span>
+      </button>
+      <button class="nav-icon-btn" id="shortcutsBtn" title="快捷键 (?)" aria-label="查看快捷键">⌨️</button>
+    </div>
+  </nav>
+
+  <!-- ====== 页面标题 ====== -->
+  <div class="page-hero">
+    <h2>📊 环境数据</h2>
+    <p class="update-info">数据区间：<span id="updateTime">--</span> · 分段：<span id="segmentInfo">--</span></p>
+  </div>
+
+  <!-- ====== 主内容 ====== -->
+  <div class="main">
+    <div class="charts-grid">
+      <!-- 柱状图：职业胜率排行 -->
+      <div class="chart-panel">
+        <div class="chart-title">🏆 职业胜率排行</div>
+        <div class="chart-subtitle">按胜率降序排列，颜色表示强度等级</div>
+        <div class="chart-container" id="chartWinRate"></div>
+      </div>
+
+      <!-- 气泡图：胜率 vs 热度 -->
+      <div class="chart-panel">
+        <div class="chart-title">🎯 胜率 × 热度分布</div>
+        <div class="chart-subtitle">X轴=使用率 | Y轴=胜率 | 气泡大小=综合强度</div>
+        <div class="chart-container" id="chartScatter"></div>
+      </div>
+
+      <!-- 雷达图：对阵分布 -->
+      <div class="chart-panel full">
+        <div class="chart-title">⚔️ 对阵分布（雷达图）</div>
+        <div class="chart-subtitle">选择一个职业查看其对阵各职业的胜率</div>
+        <div class="radar-class-selector" id="radarSelector"></div>
+        <div class="chart-container" id="chartRadar"></div>
+      </div>
+    </div>
+
+    <div class="data-note">
+      ⚠️ 本页面数据为模拟样本，仅供学习展示。真实数据请参考 HSReplay.net
+    </div>
+  </div>
+
+  <!-- ====== Toast 容器 ====== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ====== 滚动到顶 ====== -->
+  <button class="scroll-top" id="scrollTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+  <!-- ====== 快捷键面板 ====== -->
+  <div class="shortcuts-panel" id="shortcutsPanel">
+    <div class="shortcuts-card" onclick="event.stopPropagation()">
+      <h3>⌨️ 快捷键</h3>
+      <div class="shortcut-row"><span class="shortcut-desc">切换主题</span><span class="kbd">Ctrl + T</span></div>
+      <div class="shortcut-row"><span class="shortcut-desc">显示快捷键</span><span class="kbd">?</span></div>
+      <p style="margin-top:16px;font-size:12px;color:var(--text3);">点击空白处关闭</p>
+    </div>
+  </div>
+
+  <!-- ====== 底部 ====== -->
+  <footer class="footer">
+    <p>数据为模拟样本 · 实际数据请参考 HSReplay</p>
+    <p style="margin-top:4px;">© 2026 <a href="index.html">HS Deck</a> — Built with ❤️</p>
+  </footer>
+
+  <script src="js/shared.js"></script>
+  <!-- ECharts CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="js/meta.js"></script>
+</body>
+</html>
